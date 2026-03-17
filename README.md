@@ -7,9 +7,23 @@ Works with both **classic Outlook** (`OUTLOOK.EXE`) and **new Outlook** (`olk.ex
 ## Requirements
 
 - Windows 10 1703+ (build 15063)
-- Node.js
+- [Node.js](https://nodejs.org) (LTS recommended)
 
 ## Setup
+
+### With Git
+
+```bat
+git clone https://github.com/jacobhillock/Outlook-Meeting-Reminder.git
+cd Outlook-Meeting-Reminder
+npm install
+```
+
+### Without Git
+
+1. Download the ZIP from [github.com/jacobhillock/Outlook-Meeting-Reminder](https://github.com/jacobhillock/Outlook-Meeting-Reminder/archive/refs/heads/master.zip)
+2. Extract it anywhere (e.g. `C:\Tools\meeting-reminders`)
+3. Open a terminal in that folder and run:
 
 ```bat
 npm install
