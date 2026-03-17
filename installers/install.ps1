@@ -47,8 +47,9 @@ Write-Host "Creating Task Scheduler task '$TaskName'..."
 Write-Host "  Node  : $NodeExe"
 Write-Host "  Script: $MainScript"
 
-# Build the task action
-$Action  = New-ScheduledTaskAction -Execute $NodeExe -Argument "`"$MainScript`""
+# Build the task action — run via PowerShell so no console window appears
+$Action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
+    -Argument "-WindowStyle Hidden -NonInteractive -Command `"& '$NodeExe' '$MainScript'`""
 $Trigger = New-ScheduledTaskTrigger -AtLogOn
 $Settings = New-ScheduledTaskSettingsSet `
     -ExecutionTimeLimit (New-TimeSpan -Hours 0) `
@@ -73,5 +74,5 @@ try {
     Start-ScheduledTask -TaskName $TaskName
     Write-Host "meeting-reminders is now running."
 } catch {
-    Write-Warning "Could not start the task immediately — it will start on next login."
+    Write-Warning "Could not start the task immediately - it will start on next login."
 }

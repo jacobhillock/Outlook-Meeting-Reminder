@@ -18,10 +18,9 @@ const TASK_NAME = 'MeetingReminders';
 const nodeExe   = process.execPath;
 const mainScript = path.resolve(__dirname, 'src', 'main.js');
 
-// Build the task action: `"C:\path\to\node.exe" "C:\path\to\src\main.js"`
-// Double-quote each path to handle spaces; inner quotes are escaped for the
-// schtasks /TR argument (which is itself passed inside double-quotes by execSync shell).
-const taskRun = `\\"${nodeExe}\\" \\"${mainScript}\\"`;
+// Run via PowerShell -WindowStyle Hidden so no console window appears.
+// Single-quote paths inside the -Command string to handle spaces safely.
+const taskRun = `powershell.exe -WindowStyle Hidden -NonInteractive -Command \\"& '${nodeExe}' '${mainScript}'\\"`;
 
 const cmd = [
   'schtasks',
