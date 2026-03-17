@@ -13,7 +13,7 @@
  */
 
 const path = require('path');
-const win  = require('./src/winapi');
+const win  = require('./winapi');
 
 const rows = [];
 

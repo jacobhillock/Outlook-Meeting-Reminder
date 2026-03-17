@@ -9,44 +9,32 @@ Works with both **classic Outlook** (`OUTLOOK.EXE`) and **new Outlook** (`olk.ex
 - Windows 10 1703+ (build 15063)
 - [Node.js](https://nodejs.org) (LTS recommended)
 
-## Setup
-
-### With Git
-
-```bat
-git clone https://github.com/jacobhillock/Outlook-Meeting-Reminder.git
-cd Outlook-Meeting-Reminder
-npm install
-```
-
-### Without Git
+## Setup Without Git
 
 1. Download the ZIP from [github.com/jacobhillock/Outlook-Meeting-Reminder](https://github.com/jacobhillock/Outlook-Meeting-Reminder/archive/refs/heads/master.zip)
 2. Extract it anywhere (e.g. `C:\Tools\meeting-reminders`)
-3. Open a terminal in that folder and run:
 
-```bat
-npm install
-```
+Then run `install.bat` (see below).
 
-## Run manually
+### Run manually
 
-```bat
+```powershell
 node src/main.js
 ```
 
-## Install as a login startup task
+### Install as a login startup task
 
-Run once as Administrator — creates a Task Scheduler task that starts automatically when you log in. No password is stored.
+Double-click **`install.bat`** — it will prompt for Administrator access, run `npm install`, register the Task Scheduler task, and start it immediately. No password is stored.
 
-```bat
-node install.js
-```
+To remove it, double-click **`uninstall.bat`**.
 
-To remove it:
+## Setup and Install With Git
 
-```bat
-node uninstall.js
+```powershell
+git clone https://github.com/jacobhillock/Outlook-Meeting-Reminder.git
+cd Outlook-Meeting-Reminder
+npm install
+npm run install-task
 ```
 
 ## How it works
@@ -63,6 +51,6 @@ node uninstall.js
 
 Run the diagnostic script **while the reminder popup is visible** to inspect all top-level windows:
 
-```bat
+```powershell
 node debug-windows.js
 ```
