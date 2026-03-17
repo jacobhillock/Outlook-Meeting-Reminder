@@ -28,6 +28,12 @@ Double-click **`install.bat`** — it will prompt for Administrator access, run 
 
 To remove it, double-click **`uninstall.bat`**.
 
+### Monitoring
+
+1. In **Task Scheduler**
+2. Go to the left panel and find **Task Scheduler Library**
+3. Look for *MeetingReminders* in the list
+
 ## Setup and Install With Git
 
 ```powershell
