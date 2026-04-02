@@ -5,8 +5,8 @@
   "main": "src/main.js",
   "scripts": {
     "start": "NODE_ENV=development node src/main.js",
-    "install-task": "node install.js",
-    "uninstall-task": "node uninstall.js"
+    "install-task": "node installers/install.js",
+    "uninstall-task": "node installers/uninstall.js"
   },
   "dependencies": {
     "koffi": "^2.9.0"

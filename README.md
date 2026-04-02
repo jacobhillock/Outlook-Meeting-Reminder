@@ -26,6 +26,8 @@ node src/main.js
 
 Double-click **`install.bat`** — it will prompt for Administrator access, run `npm install`, register the Task Scheduler task, and start it immediately. No password is stored.
 
+The scheduled task now starts both at logon and when you unlock your workstation, so if Windows tears the process down during a locked session it will be started again on unlock.
+
 To remove it, double-click **`uninstall.bat`**.
 
 ### Monitoring
@@ -54,6 +56,15 @@ npm run install-task
 | DPI scaling | Per-monitor aware — correct on multi-monitor / mixed-DPI setups |
 
 ## Troubleshooting
+
+If Task Scheduler shows **`0x8007042B`** after you lock and unlock Windows, reinstall the task so the updated triggers are registered:
+
+```powershell
+.\uninstall.bat
+.\install.bat
+```
+
+That recreates the task with both **logon** and **session unlock** triggers and keeps it from launching duplicate copies when it is already running.
 
 Run the diagnostic script **while the reminder popup is visible** to inspect all top-level windows:
 

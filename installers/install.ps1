@@ -18,6 +18,10 @@ $ErrorActionPreference = 'Stop'
 $TaskName   = 'MeetingReminders'
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
 
+function Escape-TaskXml([string]$Value) {
+    return [System.Security.SecurityElement]::Escape($Value)
+}
+
 # Locate node.exe
 try {
     $NodeExe = (Get-Command node -ErrorAction Stop).Source
@@ -47,26 +51,72 @@ Write-Host "Creating Task Scheduler task '$TaskName'..."
 Write-Host "  Node  : $NodeExe"
 Write-Host "  Script: $MainScript"
 
-# Build the task action — run via PowerShell so no console window appears
-$Action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument "-WindowStyle Hidden -NonInteractive -Command `"& '$NodeExe' '$MainScript'`""
-$Trigger = New-ScheduledTaskTrigger -AtLogOn
-$Settings = New-ScheduledTaskSettingsSet `
-    -ExecutionTimeLimit (New-TimeSpan -Hours 0) `
-    -RestartCount 3 `
-    -RestartInterval (New-TimeSpan -Minutes 1) `
-    -StartWhenAvailable
+$CurrentIdentity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+$UserSid = $CurrentIdentity.User.Value
+$TaskArguments = "-WindowStyle Hidden -NonInteractive -Command `"& '$NodeExe' '$MainScript'`""
+$TaskXml = @"
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+    <RegistrationInfo>
+        <Description>Moves the Outlook reminder popup to the mouse cursor until dismissed.</Description>
+        <URI>\$TaskName</URI>
+    </RegistrationInfo>
+    <Triggers>
+        <LogonTrigger>
+            <Enabled>true</Enabled>
+            <UserId>$(Escape-TaskXml $UserSid)</UserId>
+        </LogonTrigger>
+        <SessionStateChangeTrigger>
+            <Enabled>true</Enabled>
+            <StateChange>SessionUnlock</StateChange>
+            <UserId>$(Escape-TaskXml $UserSid)</UserId>
+        </SessionStateChangeTrigger>
+    </Triggers>
+    <Principals>
+        <Principal id="Author">
+            <UserId>$(Escape-TaskXml $UserSid)</UserId>
+            <LogonType>InteractiveToken</LogonType>
+            <RunLevel>HighestAvailable</RunLevel>
+        </Principal>
+    </Principals>
+    <Settings>
+        <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+        <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+        <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+        <AllowHardTerminate>true</AllowHardTerminate>
+        <StartWhenAvailable>true</StartWhenAvailable>
+        <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+        <IdleSettings>
+            <StopOnIdleEnd>false</StopOnIdleEnd>
+            <RestartOnIdle>false</RestartOnIdle>
+        </IdleSettings>
+        <AllowStartOnDemand>true</AllowStartOnDemand>
+        <Enabled>true</Enabled>
+        <Hidden>false</Hidden>
+        <RunOnlyIfIdle>false</RunOnlyIfIdle>
+        <WakeToRun>false</WakeToRun>
+        <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+        <Priority>7</Priority>
+        <RestartOnFailure>
+            <Interval>PT1M</Interval>
+            <Count>3</Count>
+        </RestartOnFailure>
+    </Settings>
+    <Actions Context="Author">
+        <Exec>
+            <Command>powershell.exe</Command>
+            <Arguments>$(Escape-TaskXml $TaskArguments)</Arguments>
+            <WorkingDirectory>$(Escape-TaskXml $ProjectRoot)</WorkingDirectory>
+        </Exec>
+    </Actions>
+</Task>
+"@
 
-# Register (or overwrite) the task — runs as current user, highest available privileges
-Register-ScheduledTask `
-    -TaskName $TaskName `
-    -Action   $Action `
-    -Trigger  $Trigger `
-    -Settings $Settings `
-    -RunLevel Highest `
-    -Force | Out-Null
+Register-ScheduledTask -TaskName $TaskName -Xml $TaskXml -Force | Out-Null
 
 Write-Host "Task '$TaskName' created successfully."
+Write-Host "  Triggers: logon + workstation unlock"
+Write-Host "  Multiple instances: ignore new trigger if already running"
 
 # Start it immediately so you don't need to log off and back on
 Write-Host "Starting task now..."
